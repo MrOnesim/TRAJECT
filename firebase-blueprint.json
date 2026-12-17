@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "CloudSave": {
+      "title": "CloudSave",
+      "description": "Private player progress backup synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Total coins balance."
+        },
+        "credits": {
+          "type": "integer",
+          "description": "Premium credits balance."
+        },
+        "vipPass": {
+          "type": "string",
+          "enum": ["none", "pro", "titan"],
+          "maxLength": 16
+        },
+        "seasonXp": {
+          "type": "integer",
+          "description": "Seasonal pass accumulated XP."
+        },
+        "seasonPremiumUnlocked": {
+          "type": "boolean"
+        },
+        "highestUnlockedLevel": {
+          "type": "integer"
+        },
+        "freePlayAllLevels": {
+          "type": "boolean"
+        },
+        "selectedDifficulty": {
+          "type": "string",
+          "enum": ["easy", "normal", "hard"],
+          "maxLength": 16
+        },
+        "language": {
+          "type": "string",
+          "enum": ["fr", "en", "es", "de", "pt", "it"],
+          "maxLength": 8
+        },
+        "muted": {
+          "type": "boolean"
+        },
+        "equippedTheme": {
+          "type": "string",
+          "enum": ["classic_ink", "emerald_studio", "crimson_ronin", "royal_gold", "midnight_slate"],
+          "maxLength": 32
+        },
+        "equippedArrowStyle": {
+          "type": "string",
+          "enum": ["classic", "calligraphy", "double_rail", "neon_pulse"],
+          "maxLength": 32
+        },
+        "equippedTrail": {
+          "type": "string",
+          "enum": ["standard", "comet", "prism", "ripple"],
+          "maxLength": 32
+        },
+        "ownedPremiumFeatures": {
+          "type": "array",
+          "description": "List of owned premium feature identifiers."
+        },
+        "ownedGear": {
+          "type": "array",
+          "description": "List of owned gear identifiers."
+        },
+        "equippedGear": {
+          "type": "array",
+          "description": "List of equipped gear identifiers."
+        },
+        "ownedThemes": {
+          "type": "array"
+        },
+        "ownedArrowStyles": {
+          "type": "array"
+        },
+        "ownedTrails": {
+          "type": "array"
+        },
+        "seenTips": {
+          "type": "array"
+        },
+        "claimedAchievements": {
+          "type": "array"
+        },
+        "claimedSeasonFree": {
+          "type": "array"
+        },
+        "claimedSeasonPremium": {
+          "type": "array"
+        },
+        "consumables": {
+          "type": "object",
+          "description": "Counts of consumable tools."
+        },
+        "completed": {
+          "type": "object",
+          "description": "Map of difficulty_levelNumber completion records."
+        },
+        "stats": {
+          "type": "object",
+          "description": "Cumulative career and seasonal statistics."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "coins",
+        "credits",
+        "vipPass",
+        "seasonXp",
+        "seasonPremiumUnlocked",
+        "highestUnlockedLevel",
+        "freePlayAllLevels",
+        "selectedDifficulty",
+        "language",
+        "muted",
+        "equippedTheme",
+        "equippedArrowStyle",
+        "equippedTrail",
+        "ownedPremiumFeatures",
+        "ownedGear",
+        "equippedGear",
+        "ownedThemes",
+        "ownedArrowStyles",
+        "ownedTrails",
+        "seenTips",
+        "claimedAchievements",
+        "claimedSeasonFree",
+        "claimedSeasonPremium",
+        "consumables",
+        "completed",
+        "stats",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard score entry for global rankings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "vipPass": {
+          "type": "string",
+          "enum": ["none", "pro", "titan"],
+          "maxLength": 16
+        },
+        "totalStars": {
+          "type": "integer"
+        },
+        "bestBlitzScore": {
+          "type": "integer"
+        },
+        "bestEndlessWave": {
+          "type": "integer"
+        },
+        "highestLevel": {
+          "type": "integer"
+        },
+        "seasonTier": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "vipPass",
+        "totalStars",
+        "bestBlitzScore",
+        "bestEndlessWave",
+        "highestLevel",
+        "seasonTier",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/cloudSaves/{userId}": {
+      "schema": { "$ref": "#/entities/CloudSave" },
+      "description": "Owner-only cloud backup of player progression across devices."
+    },
+    "/leaderboardEntries/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII competitive leaderboard entries for Blitz, Endless, and Total Stars."
+    }
+  }
+}
