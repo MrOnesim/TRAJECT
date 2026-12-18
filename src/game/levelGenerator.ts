@@ -122,60 +122,52 @@ export function getLevelBlueprint(levelNumber: number, difficulty: Difficulty): 
   if (clamped === 1) {
     baseCols = 7;
     baseRows = 9;
-    baseArrows = 6;
+    baseArrows = 8;
   } else if (clamped === 2) {
     baseCols = 8;
     baseRows = 10;
-    baseArrows = 9;
+    baseArrows = 11;
   } else if (clamped <= 13) {
     const earlyT = (clamped - 3) / 10;
     baseCols = Math.round(9 + earlyT * 4);
     baseRows = Math.round(11 + earlyT * 8);
-    baseArrows = Math.round(11 + earlyT * 10);
+    baseArrows = Math.round(13 + earlyT * 11);
   } else if (clamped === 14) {
     baseCols = 14;
     baseRows = 20;
-    baseArrows = 22;
+    baseArrows = 26;
   } else {
     const lateT = (clamped - 15) / (TOTAL_LEVELS - 15);
     baseCols = Math.round(14 + lateT * 11);
     baseRows = Math.round(20 + lateT * 10);
-    baseArrows = Math.round(23 + Math.pow(lateT, 0.88) * 69);
+    baseArrows = Math.round(28 + Math.pow(lateT, 0.84) * 76);
   }
 
-  const diffColsDelta = difficulty === 'easy' ? -2 : difficulty === 'hard' ? 2 : 0;
-  const diffRowsDelta = difficulty === 'easy' ? -2 : difficulty === 'hard' ? 2 : 0;
+  const diffColsDelta = difficulty === 'hard' ? 2 : 0;
+  const diffRowsDelta = difficulty === 'hard' ? 2 : 0;
 
   const cols = Math.max(6, Math.min(27, baseCols + diffColsDelta));
   const rows = Math.max(8, Math.min(32, baseRows + diffRowsDelta));
 
-  const diffArrowScale = difficulty === 'easy' ? 0.72 : difficulty === 'hard' ? 1.25 : 1.0;
-  const targetArrows = Math.max(5, Math.min(115, Math.round(baseArrows * diffArrowScale)));
+  const diffArrowScale = difficulty === 'hard' ? 1.24 : 1.0;
+  const targetArrows = Math.max(5, Math.min(126, Math.round(baseArrows * diffArrowScale)));
 
   const minLen =
-    difficulty === 'easy'
-      ? clamped >= 120
-        ? 3
-        : 2
-      : clamped >= 360 || (clamped >= 260 && difficulty === 'hard')
+    clamped >= 240 || (clamped >= 120 && difficulty === 'hard')
       ? 4
-      : clamped >= 90 || (clamped >= 25 && difficulty === 'hard')
+      : clamped >= 18 || (clamped >= 6 && difficulty === 'hard')
       ? 3
       : 2;
 
   const maxLen =
-    difficulty === 'easy'
-      ? Math.round(4 + progress * 6)
-      : difficulty === 'normal'
-      ? Math.round(6 + progress * 10)
-      : Math.round(8 + progress * 12);
+    difficulty === 'normal'
+      ? Math.round(5 + progress * 4)
+      : Math.round(6 + progress * 5);
 
   const bendProbability =
-    difficulty === 'easy'
-      ? 0.34 + progress * 0.28
-      : difficulty === 'normal'
-      ? 0.48 + progress * 0.36
-      : 0.62 + progress * 0.28;
+    difficulty === 'normal'
+      ? 0.6 + progress * 0.28
+      : 0.72 + progress * 0.22;
 
   return {
     levelNumber: clamped,
@@ -459,9 +451,7 @@ export function verifyLevelSolvable(arrows: ArrowEntity[], cols: number, rows: n
 }
 
 export function getMaxHeartsForDifficulty(difficulty: Difficulty): number {
-  if (difficulty === 'easy') return 5;
-  if (difficulty === 'normal') return 3;
-  return 2;
+  return difficulty === 'hard' ? 2 : 3;
 }
 
 function generateFromBlueprint(
@@ -474,6 +464,9 @@ function generateFromBlueprint(
   const { cols, rows } = bp;
   const grid: number[][] = Array.from({ length: rows }, () => Array(cols).fill(-1));
   const rayPressure: number[][] = Array.from({ length: rows }, () => Array(cols).fill(0));
+  // Track which arrows' exit rays pass through cell (y * cols + x) so new arrows actively lock currently-free arrows
+  const rayOwnersByCell: number[][] = Array.from({ length: rows * cols }, () => []);
+  const arrowBlockedCount = new Map<number, number>();
 
   const maskGrid: boolean[][] = Array.from({ length: rows }, (_, y) =>
     Array.from({ length: cols }, (_, x) => isCellInModelMask(bp.modelId, x, y, cols, rows))
@@ -485,7 +478,7 @@ function generateFromBlueprint(
       if (maskGrid[y][x]) maskCount++;
     }
   }
-  const useMask = maskCount >= bp.targetArrows * 3;
+  const useMask = maskCount >= bp.targetArrows * 4.2;
 
   const isAllowedEmpty = (x: number, y: number, allowOutsideMask = false): boolean => {
     if (x < 0 || x >= cols || y < 0 || y >= rows) return false;
@@ -494,16 +487,18 @@ function generateFromBlueprint(
     return true;
   };
 
-  const isRayClear = (hx: number, hy: number, dir: Direction): boolean => {
+  const getRayLengthClear = (hx: number, hy: number, dir: Direction): number => {
     const v = DIR_VECTORS[dir];
     let cx = hx + v.x;
     let cy = hy + v.y;
+    let len = 0;
     while (cx >= 0 && cx < cols && cy >= 0 && cy < rows) {
-      if (grid[cy][cx] !== -1) return false;
+      if (grid[cy][cx] !== -1) return -1;
+      len++;
       cx += v.x;
       cy += v.y;
     }
-    return true;
+    return len;
   };
 
   const buildRayKeySet = (hx: number, hy: number, dir: Direction): Set<string> => {
@@ -519,19 +514,44 @@ function generateFromBlueprint(
     return set;
   };
 
+  const countUnblockedOwnersAt = (x: number, y: number, alreadyLocked?: Set<number>): number => {
+    const owners = rayOwnersByCell[y * cols + x];
+    if (!owners || owners.length === 0) return 0;
+    let hits = 0;
+    for (let i = 0; i < owners.length; i++) {
+      const id = owners[i];
+      if ((arrowBlockedCount.get(id) ?? 0) === 0 && !alreadyLocked?.has(id)) {
+        hits++;
+      }
+    }
+    return hits;
+  };
+
+  const markCellBlocksArrows = (x: number, y: number, lockedSet: Set<number>) => {
+    const owners = rayOwnersByCell[y * cols + x];
+    if (!owners) return;
+    for (let i = 0; i < owners.length; i++) {
+      const id = owners[i];
+      if ((arrowBlockedCount.get(id) ?? 0) === 0) {
+        lockedSet.add(id);
+      }
+    }
+  };
+
   const placedInReverseOrder: ArrowEntity[] = [];
   let nextId = 1;
   let attempts = 0;
-  const maxAttempts = bp.targetArrows * 45;
+  const maxAttempts = bp.targetArrows * 32;
 
   const levelProgress = Math.max(0, Math.min(1, (bp.levelNumber - 1) / (TOTAL_LEVELS - 1)));
-  const pressureBias = 1.6 + levelProgress * 2.0 + (difficulty === 'hard' ? 0.55 : 0);
-  const poolRatio = Math.max(0.08, 0.28 - levelProgress * 0.19);
+  const lockRewardWeight = difficulty === 'hard' ? 16.0 : 12.0;
+  const pressureBias = (difficulty === 'hard' ? 3.2 : 2.4) + levelProgress * 2.0;
+  const poolRatio = Math.max(0.03, 0.11 - levelProgress * 0.07);
 
-  while (placedInReverseOrder.length < bp.targetArrows && attempts < maxAttempts) {
-    attempts++;
-    const allowOutsideMask = attempts > bp.targetArrows * 28;
+  const tryPlaceArrow = (requireNewLock: boolean, forcedMinLen?: number, forcedMaxLen?: number): boolean => {
+    const allowOutsideMask = attempts > Math.max(8, Math.floor(bp.targetArrows * 1.35));
     const candidates: Array<{ x: number; y: number; dir: Direction; score: number }> = [];
+    const preferInward = placedInReverseOrder.length < bp.targetArrows * 0.85;
 
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
@@ -542,33 +562,57 @@ function generateFromBlueprint(
           const nx = x - v.x;
           const ny = y - v.y;
           if (!isAllowedEmpty(nx, ny, allowOutsideMask)) continue;
-          if (!isRayClear(x, y, dir)) continue;
+          const rayLen = getRayLengthClear(x, y, dir);
+          if (rayLen < 0) continue;
+
+          const lockedByHeadAndNeck = new Set<number>();
+          markCellBlocksArrows(x, y, lockedByHeadAndNeck);
+          markCellBlocksArrows(nx, ny, lockedByHeadAndNeck);
+          const unblockedLocked = lockedByHeadAndNeck.size;
+          if (requireNewLock && unblockedLocked === 0) continue;
 
           const pressure = rayPressure[y][x] + rayPressure[ny][nx];
-          const centerBias =
-            placedInReverseOrder.length < bp.targetArrows * 0.45
-              ? 1.5 - (Math.abs(x - cols / 2) / cols + Math.abs(y - rows / 2) / rows)
-              : 0.4;
-          const score = pressure * pressureBias + centerBias + rng() * 1.4;
+          let rayReachBonus = Math.min(9, rayLen) * 0.65;
+          if (preferInward && bp.levelNumber >= 3) {
+            if (rayLen === 0) rayReachBonus = -22;
+            else if (rayLen <= 2) rayReachBonus = -11;
+          }
+
+          const centerDist = Math.hypot((x + 0.5) / cols - 0.5, (y + 0.5) / rows - 0.5);
+          const centerBias = (0.75 - centerDist) * 6.5;
+
+          const score =
+            unblockedLocked * lockRewardWeight +
+            pressure * pressureBias +
+            rayReachBonus +
+            centerBias +
+            rng() * 0.55;
           candidates.push({ x, y, dir, score });
         }
       }
     }
 
-    if (candidates.length === 0) break;
+    if (candidates.length === 0) return false;
 
     candidates.sort((a, b) => b.score - a.score);
-    const poolSize = Math.min(candidates.length, Math.max(3, Math.floor(candidates.length * poolRatio)));
+    const poolSize = requireNewLock
+      ? Math.min(candidates.length, 3)
+      : Math.min(candidates.length, Math.max(2, Math.floor(candidates.length * poolRatio)));
     const chosen = candidates[Math.floor(rng() * poolSize)];
 
     const rayKeys = buildRayKeySet(chosen.x, chosen.y, chosen.dir);
-    const desiredLen = bp.minLen + Math.floor(rng() * (bp.maxLen - bp.minLen + 1));
+    const minL = forcedMinLen ?? bp.minLen;
+    const maxL = forcedMaxLen ?? bp.maxLen;
+    const desiredLen = minL + Math.floor(rng() * (Math.max(minL, maxL) - minL + 1));
 
     const vHead = DIR_VECTORS[chosen.dir];
     const neck: Point = { x: chosen.x - vHead.x, y: chosen.y - vHead.y };
 
     const reverseCells: Point[] = [{ x: chosen.x, y: chosen.y }, neck];
     const usedInSelf = new Set<string>([`${chosen.x},${chosen.y}`, `${neck.x},${neck.y}`]);
+    const lockedByCurrentSnake = new Set<number>();
+    markCellBlocksArrows(chosen.x, chosen.y, lockedByCurrentSnake);
+    markCellBlocksArrows(neck.x, neck.y, lockedByCurrentSnake);
 
     let cur = neck;
     let prevDir: Direction = chosen.dir;
@@ -587,13 +631,26 @@ function generateFromBlueprint(
 
         const isStraight = d === prevDir;
         let weight = isStraight ? 1 - bp.bendProbability : bp.bendProbability;
-        weight += rayPressure[py][px] * (0.55 + levelProgress * 0.45);
+        const newLocks = countUnblockedOwnersAt(px, py, lockedByCurrentSnake);
+        weight += newLocks * (lockRewardWeight * 1.15);
+        weight += rayPressure[py][px] * (0.85 + levelProgress * 0.7);
+
+        const pCenterDist = Math.hypot((px + 0.5) / cols - 0.5, (py + 0.5) / rows - 0.5);
+        weight += (0.75 - pCenterDist) * 1.6;
+
         let freeAdj = 0;
+        let occupiedAdj = 0;
         for (const ad of ALL_DIRS) {
           const av = DIR_VECTORS[ad];
-          if (isAllowedEmpty(px + av.x, py + av.y, allowOutsideMask)) freeAdj++;
+          const ax = px + av.x;
+          const ay = py + av.y;
+          if (isAllowedEmpty(ax, ay, allowOutsideMask)) {
+            freeAdj++;
+          } else if (ax >= 0 && ax < cols && ay >= 0 && ay < rows && grid[ay][ax] !== -1) {
+            occupiedAdj++;
+          }
         }
-        weight += freeAdj * 0.15 + rng() * 0.35;
+        weight += occupiedAdj * 0.65 + freeAdj * 0.08 + rng() * 0.25;
 
         neighbors.push({ p: { x: px, y: py }, stepDir: d, weight });
       }
@@ -601,26 +658,34 @@ function generateFromBlueprint(
       if (neighbors.length === 0) break;
 
       neighbors.sort((a, b) => b.weight - a.weight);
-      const pickIdx = neighbors.length > 1 && rng() < 0.28 ? 1 : 0;
+      const pickIdx = neighbors.length > 1 && rng() < 0.18 ? 1 : 0;
       const nextStep = neighbors[pickIdx];
 
       reverseCells.push(nextStep.p);
       usedInSelf.add(`${nextStep.p.x},${nextStep.p.y}`);
+      markCellBlocksArrows(nextStep.p.x, nextStep.p.y, lockedByCurrentSnake);
       cur = nextStep.p;
       prevDir = nextStep.stepDir;
     }
 
     const cells = reverseCells.reverse();
     const arrowId = nextId++;
+    arrowBlockedCount.set(arrowId, 0);
 
     for (const c of cells) {
       grid[c.y][c.x] = arrowId;
+      const owners = rayOwnersByCell[c.y * cols + c.x];
+      for (let i = 0; i < owners.length; i++) {
+        const oid = owners[i];
+        arrowBlockedCount.set(oid, (arrowBlockedCount.get(oid) ?? 0) + 1);
+      }
     }
 
     let rx = chosen.x + vHead.x;
     let ry = chosen.y + vHead.y;
     while (rx >= 0 && rx < cols && ry >= 0 && ry < rows) {
       rayPressure[ry][rx] += 1;
+      rayOwnersByCell[ry * cols + rx].push(arrowId);
       rx += vHead.x;
       ry += vHead.y;
     }
@@ -631,6 +696,38 @@ function generateFromBlueprint(
       dir: chosen.dir,
       kind: 'standard',
     });
+    return true;
+  };
+
+  while (placedInReverseOrder.length < bp.targetArrows && attempts < maxAttempts) {
+    attempts++;
+    if (!tryPlaceArrow(false)) break;
+  }
+
+  // Targeted Lock-Cap Pass: add compact interlocking arrows on open exit rays until opening moves match difficulty
+  const targetMaxFree =
+    difficulty === 'hard'
+      ? Math.max(1, Math.round(placedInReverseOrder.length * 0.11))
+      : Math.max(2, Math.round(placedInReverseOrder.length * 0.16));
+
+  const countCurrentlyFree = (): number => {
+    let free = 0;
+    for (const cnt of arrowBlockedCount.values()) {
+      if (cnt === 0) free++;
+    }
+    return free;
+  };
+
+  let lockAttempts = 0;
+  const maxLockCaps = bp.levelNumber >= 3 ? Math.min(28, Math.ceil(bp.targetArrows * 0.35)) : 2;
+  while (
+    lockAttempts < maxLockCaps &&
+    countCurrentlyFree() > targetMaxFree &&
+    placedInReverseOrder.length < bp.targetArrows + maxLockCaps
+  ) {
+    lockAttempts++;
+    attempts = maxAttempts;
+    if (!tryPlaceArrow(true, 2, Math.min(4, bp.maxLen))) break;
   }
 
   // Assign special arrow mechanics while strictly preserving reverse-peeling solvability:
@@ -638,12 +735,12 @@ function generateFromBlueprint(
   if (allowSpecialMechanics && placedInReverseOrder.length >= 8) {
     const len = placedInReverseOrder.length;
     const pairCount =
-      bp.levelNumber >= 120 && len >= 24 ? 3 : bp.levelNumber >= 50 && len >= 16 ? 2 : 1;
+      bp.levelNumber >= 90 && len >= 24 ? 3 : bp.levelNumber >= 25 && len >= 14 ? 2 : 1;
 
     const pairs: Array<{ keyRatio: number; lockRatio: number }> = [
-      { keyRatio: 0.8, lockRatio: 0.36 },
-      { keyRatio: 0.64, lockRatio: 0.2 },
-      { keyRatio: 0.5, lockRatio: 0.08 },
+      { keyRatio: 0.78, lockRatio: 0.34 },
+      { keyRatio: 0.62, lockRatio: 0.18 },
+      { keyRatio: 0.48, lockRatio: 0.08 },
     ];
 
     const usedIndices = new Set<number>();
@@ -663,7 +760,7 @@ function generateFromBlueprint(
     }
 
     // Bounty gold arrow (+5 bonus coins)
-    const bountyTargets = bp.levelNumber >= 100 ? [0.43, 0.72] : [0.45];
+    const bountyTargets = bp.levelNumber >= 80 ? [0.43, 0.72] : [0.45];
     for (const ratio of bountyTargets) {
       const bountyIdx = Math.floor(len * ratio);
       if (placedInReverseOrder[bountyIdx] && placedInReverseOrder[bountyIdx].kind === 'standard') {
@@ -671,9 +768,14 @@ function generateFromBlueprint(
       }
     }
 
-    // Pivot arrows (Lv 60+): 1st click rotates 90 deg CW into its solvable exit heading
-    if (bp.levelNumber >= 60 && len >= 14) {
-      const pivotRatios = bp.levelNumber >= 130 ? [0.28, 0.68] : [0.58];
+    // Pivot arrows (Lv 16+): 1st click rotates 90 deg CW into its solvable exit heading
+    if (bp.levelNumber >= 16 && len >= 12) {
+      const pivotRatios =
+        bp.levelNumber >= 110 && len >= 30
+          ? [0.22, 0.52, 0.76]
+          : bp.levelNumber >= 50
+          ? [0.28, 0.68]
+          : [0.58];
       for (const ratio of pivotRatios) {
         let pIdx = Math.floor(len * ratio);
         while (pIdx > 1 && placedInReverseOrder[pIdx]?.kind !== 'standard') pIdx--;
@@ -685,9 +787,9 @@ function generateFromBlueprint(
       }
     }
 
-    // Portal arrows (Lv 80+): warps across opposite board edge cleanly when entire wrapped lane is free
-    if (bp.levelNumber >= 80 && len >= 16) {
-      const maxPortals = bp.levelNumber >= 150 ? 2 : 1;
+    // Portal arrows (Lv 26+): warps across opposite board edge cleanly when entire wrapped lane is free
+    if (bp.levelNumber >= 26 && len >= 14) {
+      const maxPortals = bp.levelNumber >= 120 ? 3 : bp.levelNumber >= 65 ? 2 : 1;
       let assignedPortals = 0;
       for (let idx = Math.floor(len * 0.78); idx >= 1 && assignedPortals < maxPortals; idx--) {
         const candidate = placedInReverseOrder[idx];
@@ -734,22 +836,20 @@ export function isBossLevel(levelNumber: number): boolean {
 }
 
 export function getBossChestBonus(difficulty: Difficulty): number {
-  if (difficulty === 'easy') return 40;
-  if (difficulty === 'normal') return 55;
-  return 75;
+  return difficulty === 'hard' ? 75 : 55;
 }
 
 export function generateLevel(levelNumber: number, difficulty: Difficulty): GeneratedLevel {
   const bp = getLevelBlueprint(levelNumber, difficulty);
-  const diffOffset = difficulty === 'easy' ? 101 : difficulty === 'normal' ? 202 : 303;
+  const diffOffset = difficulty === 'hard' ? 303 : 202;
   const seed = bp.levelNumber * 7919 + diffOffset * 104729;
-  // Keep Level 1..14 classic ink (matching screenshot); enable special mechanics from Level 15+
-  const allowSpecial = bp.levelNumber >= 15;
+  // Special tactical mechanics (Keys/Locks, Pivots, Portals) unlock progressively from Level 6+
+  const allowSpecial = bp.levelNumber >= 6;
   const gen = generateFromBlueprint(bp, difficulty, seed, allowSpecial);
 
   if (isBossLevel(bp.levelNumber)) {
     const pivotCount = gen.arrows.filter((a) => a.kind === 'pivot').length;
-    const buffer = difficulty === 'easy' ? 4 : difficulty === 'normal' ? 2 : 1;
+    const buffer = 1;
     return {
       ...gen,
       isBoss: true,
@@ -772,9 +872,9 @@ export function generateDailyLevel(dateStr: string, difficulty: Difficulty): Gen
     levelNumber: 0,
     chapterIndex: modelIdx % 10,
     modelId: MODEL_ROTATION[modelIdx],
-    cols: difficulty === 'easy' ? 10 : difficulty === 'normal' ? 13 : 15,
-    rows: difficulty === 'easy' ? 13 : difficulty === 'normal' ? 16 : 19,
-    targetArrows: difficulty === 'easy' ? 14 : difficulty === 'normal' ? 22 : 30,
+    cols: difficulty === 'hard' ? 15 : 13,
+    rows: difficulty === 'hard' ? 19 : 16,
+    targetArrows: difficulty === 'hard' ? 30 : 22,
     minLen: 2,
     maxLen: difficulty === 'hard' ? 10 : 7,
     bendProbability: 0.58,
@@ -836,9 +936,9 @@ export function generateWeeklyLevel(weekKey: string, difficulty: Difficulty): Ge
     levelNumber: 95,
     chapterIndex: (modelIdx + 3) % 10,
     modelId: MODEL_ROTATION[modelIdx],
-    cols: difficulty === 'easy' ? 12 : difficulty === 'normal' ? 14 : 16,
-    rows: difficulty === 'easy' ? 15 : difficulty === 'normal' ? 17 : 20,
-    targetArrows: difficulty === 'easy' ? 18 : difficulty === 'normal' ? 28 : 38,
+    cols: difficulty === 'hard' ? 16 : 14,
+    rows: difficulty === 'hard' ? 20 : 17,
+    targetArrows: difficulty === 'hard' ? 38 : 28,
     minLen: 2,
     maxLen: difficulty === 'hard' ? 11 : 8,
     bendProbability: 0.62,
@@ -853,9 +953,9 @@ export function generateZenLevel(seedNumber: number, difficulty: Difficulty): Ge
     levelNumber: 12,
     chapterIndex: safeSeed % 10,
     modelId: MODEL_ROTATION[modelIdx],
-    cols: difficulty === 'easy' ? 9 : difficulty === 'normal' ? 11 : 13,
-    rows: difficulty === 'easy' ? 11 : difficulty === 'normal' ? 13 : 16,
-    targetArrows: difficulty === 'easy' ? 10 : difficulty === 'normal' ? 16 : 22,
+    cols: difficulty === 'hard' ? 13 : 11,
+    rows: difficulty === 'hard' ? 16 : 13,
+    targetArrows: difficulty === 'hard' ? 22 : 16,
     minLen: 2,
     maxLen: difficulty === 'hard' ? 8 : 6,
     bendProbability: 0.48,

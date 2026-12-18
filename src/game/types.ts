@@ -1,6 +1,6 @@
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
-export type Difficulty = 'easy' | 'normal' | 'hard';
+export type Difficulty = 'normal' | 'hard';
 
 export type LanguageCode = 'fr' | 'en' | 'es' | 'de' | 'pt' | 'it';
 

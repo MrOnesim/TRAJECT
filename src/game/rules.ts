@@ -75,7 +75,7 @@ export function calculateStarsEarned(
   totalArrows: number,
   hasChronometer: boolean
 ): number {
-  const parTime = Math.max(18, totalArrows * 2.8) + (hasChronometer ? 15 : 0);
+  const parTime = Math.max(12, Math.round(totalArrows * 1.65)) + (hasChronometer ? 15 : 0);
   if (mistakes === 0 && elapsedSec <= parTime) return 3;
   if (mistakes <= 1) return 2;
   return 1;
@@ -90,7 +90,7 @@ export function calculateCoinsEarned(
   maxCombo = 0,
   hasOverdrive = false
 ): number {
-  const diffMult = difficulty === 'easy' ? 1.0 : difficulty === 'normal' ? 1.35 : 1.8;
+  const diffMult = difficulty === 'hard' ? 1.8 : 1.35;
   const base = 18 + Math.floor(levelNumber * 0.65);
   const starBonus = stars * 8;
   const flawlessBonus = mistakes === 0 ? 12 : 0;
@@ -464,10 +464,9 @@ export function countTotalStars(progress: PlayerProgress): number {
 }
 
 export function countCompletedByDifficulty(progress: PlayerProgress): Record<Difficulty, number> {
-  const counts: Record<Difficulty, number> = { easy: 0, normal: 0, hard: 0 };
+  const counts: Record<Difficulty, number> = { normal: 0, hard: 0 };
   for (const key of Object.keys(progress.completed)) {
-    if (key.startsWith('easy_')) counts.easy++;
-    else if (key.startsWith('normal_')) counts.normal++;
+    if (key.startsWith('normal_')) counts.normal++;
     else if (key.startsWith('hard_')) counts.hard++;
   }
   return counts;

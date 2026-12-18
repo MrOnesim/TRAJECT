@@ -33,7 +33,7 @@ export const TrophiesModal: React.FC<TrophiesModalProps> = ({
     completedCount > 0 ? Math.round((progress.stats.totalPlayTimeSec ?? 0) / completedCount) : 0;
 
   const diffCounts = countCompletedByDifficulty(progress);
-  const difficulties: Difficulty[] = ['easy', 'normal', 'hard'];
+  const difficulties: Difficulty[] = ['normal', 'hard'];
 
   const statTiles = [
     { label: t.statArrowsFreed, value: freed },
@@ -111,7 +111,7 @@ export const TrophiesModal: React.FC<TrophiesModalProps> = ({
             <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: theme.mutedTextColor }}>
               {t.difficultyProgressTitle}
             </div>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               {difficulties.map((d) => {
                 const count = diffCounts[d];
                 const pct = Math.min(100, Math.round((count / TOTAL_LEVELS) * 100));

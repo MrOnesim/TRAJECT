@@ -54,6 +54,7 @@ import {
   exportProgressCode,
   importProgressCode,
   mergeProgress,
+  sanitizeProgress,
 } from './storage';
 import {
   computeEscapingArrowFrame,
@@ -70,9 +71,9 @@ import {
 import { TRANSLATIONS } from '../i18n/translations';
 import { Difficulty, LanguageCode } from './types';
 
-test('all 500 levels across easy, normal, and hard are overlap-free and 100% solvable', () => {
+test('all 500 levels across normal and hard are overlap-free and 100% solvable', () => {
   assert.equal(TOTAL_LEVELS, 500);
-  const difficulties: Difficulty[] = ['easy', 'normal', 'hard'];
+  const difficulties: Difficulty[] = ['normal', 'hard'];
 
   for (const diff of difficulties) {
     for (let lvl = 1; lvl <= TOTAL_LEVELS; lvl++) {
@@ -106,7 +107,7 @@ test('Level 14 Normal matches classic labyrinth structure and difficulty rises m
   assert.ok(lvl14.arrows.length >= 18, `Expected >= 18 arrows on Level 14 Normal, got ${lvl14.arrows.length}`);
   assert.ok(findFreeArrows(lvl14.arrows, lvl14.cols, lvl14.rows).length >= 1);
 
-  const difficulties: Difficulty[] = ['easy', 'normal', 'hard'];
+  const difficulties: Difficulty[] = ['normal', 'hard'];
   for (const diff of difficulties) {
     for (let lvl = 1; lvl < TOTAL_LEVELS; lvl++) {
       const curr = getLevelBlueprint(lvl, diff);
@@ -216,11 +217,17 @@ test('pivot and portal arrows obey rotation and toroidal wrapping rules and appe
   assert.equal(clearWrap.canEscape, true);
   assert.equal(clearWrap.wrappedPortal, true);
 
+  const lvl18 = generateLevel(18, 'normal');
+  assert.ok(lvl18.arrows.some((a) => a.kind === 'pivot'), 'Level 18 should introduce pivot arrows');
+
+  const lvl28 = generateLevel(28, 'normal');
+  assert.ok(lvl28.arrows.some((a) => a.kind === 'portal'), 'Level 28 should introduce portal arrows');
+
   const lvl65 = generateLevel(65, 'normal');
-  assert.ok(lvl65.arrows.some((a) => a.kind === 'pivot'), 'Level 65 should introduce pivot arrows');
+  assert.ok(lvl65.arrows.some((a) => a.kind === 'pivot'), 'Level 65 should include pivot arrows');
 
   const lvl85 = generateLevel(85, 'normal');
-  assert.ok(lvl85.arrows.some((a) => a.kind === 'portal'), 'Level 85 should introduce portal arrows');
+  assert.ok(lvl85.arrows.some((a) => a.kind === 'portal'), 'Level 85 should include portal arrows');
 });
 
 test('daily challenge, blitz waves, endless survival waves, and custom share code roundtrip cleanly', () => {
@@ -382,7 +389,7 @@ test('Boss levels occur every 25 levels with sufficient moveLimit and chest rewa
   assert.equal(isBossLevel(50), true);
   assert.equal(isBossLevel(500), true);
 
-  for (const diff of ['easy', 'normal', 'hard'] as Difficulty[]) {
+  for (const diff of ['normal', 'hard'] as Difficulty[]) {
     for (let lvl = 25; lvl <= 500; lvl += 25) {
       const boss = generateLevel(lvl, diff);
       assert.equal(boss.isBoss, true);
@@ -625,4 +632,24 @@ test('reactive VECTO mascot coach resolves moods and picks witty lines across al
     assert.ok(coach.defeatHumor.length >= 3);
     assert.ok(coach.victoryFlawless.length >= 3);
   }
+});
+
+test('upgraded interlocking creates tight opening bottlenecks and dense late-game boards', () => {
+  for (const lvl of [10, 25, 50, 100, 250, 500]) {
+    const norm = generateLevel(lvl, 'normal');
+    const hard = generateLevel(lvl, 'hard');
+    const normFreeRatio = findFreeArrows(norm.arrows, norm.cols, norm.rows).length / norm.arrows.length;
+    const hardFreeRatio = findFreeArrows(hard.arrows, hard.cols, hard.rows).length / hard.arrows.length;
+    assert.ok(normFreeRatio <= 0.3, `Normal Lv ${lvl} too open at start: ${normFreeRatio}`);
+    assert.ok(hardFreeRatio <= 0.28, `Hard Lv ${lvl} too open at start: ${hardFreeRatio}`);
+    assert.ok(hard.arrows.length >= norm.arrows.length, `Hard Lv ${lvl} should have >= Normal arrows`);
+  }
+
+  // Tightened 3-star speed check: very slow runs earn 2 stars even with 0 mistakes
+  assert.equal(calculateStarsEarned(0, 12, 10, false), 3);
+  assert.equal(calculateStarsEarned(0, 30, 10, false), 2);
+
+  // Legacy 'easy' difficulty saves migrate cleanly to 'normal'
+  const migrated = sanitizeProgress({ selectedDifficulty: 'easy' as unknown as Difficulty });
+  assert.equal(migrated.selectedDifficulty, 'normal');
 });

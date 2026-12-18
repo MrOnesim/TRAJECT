@@ -308,12 +308,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     levelPrefix: 'Niveau',
     difficultyLabel: 'Difficulté',
     difficulties: {
-      easy: 'Facile',
       normal: 'Normal',
       hard: 'Difficile',
     },
     difficultyDesc: {
-      easy: '5 cœurs · Grilles aérées · Bonus doux',
       normal: '3 cœurs · Équilibre classique',
       hard: '2 cœurs · Labyrinthes denses · +80% pièces',
     },
@@ -551,11 +549,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         body: 'Les flèches émeraude rapportent +5 pièces bonus à la sortie.',
       },
       pivot: {
-        title: 'Flèche Pivot (niv. 60+)',
+        title: 'Flèche Pivot (niv. 16+)',
         body: 'Les flèches violettes tournent de 90° au premier clic avant de partir.',
       },
       portal: {
-        title: 'Flèche Portail (niv. 80+)',
+        title: 'Flèche Portail (niv. 26+)',
         body: 'Les flèches cyan traversent le bord opposé : toute la ligne doit être libre.',
       },
     },
@@ -869,12 +867,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     levelPrefix: 'Level',
     difficultyLabel: 'Difficulty',
     difficulties: {
-      easy: 'Easy',
       normal: 'Normal',
       hard: 'Hard',
     },
     difficultyDesc: {
-      easy: '5 hearts · Spacious grids · Gentle pace',
       normal: '3 hearts · Classic balanced challenge',
       hard: '2 hearts · Dense labyrinths · +80% coins',
     },
@@ -1112,11 +1108,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         body: 'Emerald arrows award +5 bonus coins as soon as they escape.',
       },
       pivot: {
-        title: 'Pivot Arrow (Lv 60+)',
+        title: 'Pivot Arrow (Lv 16+)',
         body: 'Violet arrows rotate 90° clockwise on first click before sliding free.',
       },
       portal: {
-        title: 'Portal Arrow (Lv 80+)',
+        title: 'Portal Arrow (Lv 26+)',
         body: 'Cyan arrows warp through the opposite edge — the full wrapped lane must be clear.',
       },
     },
@@ -1430,12 +1426,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     levelPrefix: 'Nivel',
     difficultyLabel: 'Dificultad',
     difficulties: {
-      easy: 'Fácil',
       normal: 'Normal',
       hard: 'Difícil',
     },
     difficultyDesc: {
-      easy: '5 corazones · Cuadrículas amplias · Ritmo suave',
       normal: '3 corazones · Desafío clásico equilibrado',
       hard: '2 corazones · Laberintos densos · +80% monedas',
     },
@@ -1673,11 +1667,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         body: 'Las flechas esmeralda otorgan +5 monedas extra al salir.',
       },
       pivot: {
-        title: 'Flecha Pivote (Niv. 60+)',
+        title: 'Flecha Pivote (Niv. 16+)',
         body: 'Las flechas violetas giran 90° al primer clic antes de deslizarse.',
       },
       portal: {
-        title: 'Flecha Portal (Niv. 80+)',
+        title: 'Flecha Portal (Niv. 26+)',
         body: 'Las flechas cian cruzan al borde opuesto: toda la fila debe estar libre.',
       },
     },
@@ -1991,12 +1985,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     levelPrefix: 'Level',
     difficultyLabel: 'Schwierigkeit',
     difficulties: {
-      easy: 'Leicht',
       normal: 'Normal',
       hard: 'Schwer',
     },
     difficultyDesc: {
-      easy: '5 Herzen · Luftige Raster · Sanfter Einstieg',
       normal: '3 Herzen · Klassische Balance',
       hard: '2 Herzen · Dichte Labyrinthe · +80% Münzen',
     },
@@ -2234,11 +2226,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         body: 'Smaragdgrüne Pfeile bringen +5 Bonusmünzen bei Ausflug.',
       },
       pivot: {
-        title: 'Drehpfeil (Lv 60+)',
+        title: 'Drehpfeil (Lv 16+)',
         body: 'Violette Pfeile drehen sich beim ersten Klick um 90° im Uhrzeigersinn.',
       },
       portal: {
-        title: 'Portal-Pfeil (Lv 80+)',
+        title: 'Portal-Pfeil (Lv 26+)',
         body: 'Cyan-Pfeile springen durch den gegenüberliegenden Rand.',
       },
     },
@@ -2552,12 +2544,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     levelPrefix: 'Nível',
     difficultyLabel: 'Dificuldade',
     difficulties: {
-      easy: 'Fácil',
       normal: 'Normal',
       hard: 'Difícil',
     },
     difficultyDesc: {
-      easy: '5 corações · Grelhas amplas · Ritmo calmo',
       normal: '3 corações · Equilíbrio clássico',
       hard: '2 corações · Labirintos densos · +80% moedas',
     },
@@ -2795,11 +2785,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         body: 'As setas esmeralda dão +5 moedas extra ao escapar.',
       },
       pivot: {
-        title: 'Seta Pivô (Nív. 60+)',
+        title: 'Seta Pivô (Nív. 16+)',
         body: 'As setas roxas rodam 90° no primeiro clique antes de sair.',
       },
       portal: {
-        title: 'Seta Portal (Nív. 80+)',
+        title: 'Seta Portal (Nív. 26+)',
         body: 'As setas ciano atravessam a borda oposta: toda a linha deve estar livre.',
       },
     },
@@ -3113,12 +3103,10 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
     levelPrefix: 'Livello',
     difficultyLabel: 'Difficoltà',
     difficulties: {
-      easy: 'Facile',
       normal: 'Normal',
       hard: 'Difficile',
     },
     difficultyDesc: {
-      easy: '5 cuori · Griglie ampie · Ritmo rilassato',
       normal: '3 cuori · Sfida classica equilibrata',
       hard: '2 cuori · Labirinti densi · +80% monete',
     },
@@ -3356,11 +3344,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationBundle> = {
         body: 'Le frecce smeraldo assegnano +5 monete bonus all’uscita.',
       },
       pivot: {
-        title: 'Freccia Perno (Liv. 60+)',
+        title: 'Freccia Perno (Liv. 16+)',
         body: 'Le frecce viola ruotano di 90° al primo tocco prima di partire.',
       },
       portal: {
-        title: 'Freccia Portale (Liv. 80+)',
+        title: 'Freccia Portale (Liv. 26+)',
         body: 'Le frecce ciano attraversano il bordo opposto: tutta la fila deve essere libera.',
       },
     },

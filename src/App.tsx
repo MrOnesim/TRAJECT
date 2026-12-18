@@ -1532,7 +1532,7 @@ export default function App() {
 
   const handleCycleDifficulty = () => {
     if (mode !== 'campaign' && mode !== 'daily' && mode !== 'weekly' && mode !== 'zen') return;
-    const order: Difficulty[] = ['easy', 'normal', 'hard'];
+    const order: Difficulty[] = ['normal', 'hard'];
     const next = order[(order.indexOf(progress.selectedDifficulty) + 1) % order.length];
     soundEngine.playClick();
     setProgress((prev) => ({ ...prev, selectedDifficulty: next }));

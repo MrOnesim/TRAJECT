@@ -44,7 +44,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
 
   if (!open) return null;
 
-  const difficulties: Difficulty[] = ['easy', 'normal', 'hard'];
+  const difficulties: Difficulty[] = ['normal', 'hard'];
   const startLvl = selectedChapter * 10 + 1;
   const levelsInChapter = Array.from({ length: 10 }, (_, idx) => startLvl + idx);
   const selectedMastery = getChapterMastery(progress, selectedChapter, progress.selectedDifficulty);
@@ -74,7 +74,11 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
             <p className="text-xs font-medium mt-0.5" style={{ color: theme.mutedTextColor }}>
               {t.levels} · {t.starsCollected}:{' '}
               <span className="font-mono-num font-bold" style={{ color: theme.textColor }}>
-                {Object.values(progress.completed).reduce((a, r) => a + r.stars, 0)} / {TOTAL_LEVELS * 9}
+                {Object.entries(progress.completed).reduce(
+                  (a, [k, r]) => (k.startsWith('normal_') || k.startsWith('hard_') ? a + r.stars : a),
+                  0
+                )}{' '}
+                / {TOTAL_LEVELS * 6}
               </span>
             </p>
           </div>
@@ -131,9 +135,9 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
         </div>
 
         {/* Chapters + 10-Level Grid */}
-        <div className="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-12 gap-5 min-h-0">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col md:grid md:grid-cols-12 gap-4 sm:gap-5 min-h-0">
           {/* Chapter Selector Sidebar */}
-          <div className="md:col-span-4 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible md:max-h-[58vh] md:overflow-y-auto md:pr-1.5 pb-1 md:pb-0">
+          <div className="shrink-0 md:col-span-4 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible md:max-h-[58vh] md:overflow-y-auto md:pr-1.5 pb-1.5 md:pb-0">
             {t.chapters.map((chapTitle, idx) => {
               const active = idx === selectedChapter;
               const mastery = getChapterMastery(progress, idx, progress.selectedDifficulty);
@@ -142,7 +146,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => setSelectedChapter(idx)}
-                  className="text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border flex items-center justify-between gap-2"
+                  className="text-left px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border flex items-center justify-between gap-2"
                   style={{
                     backgroundColor: active ? theme.accentColor : 'transparent',
                     borderColor: active ? theme.accentColor : theme.borderColor,
@@ -172,7 +176,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                 <span>
                   {t.chapters[selectedChapter]} · <span style={{ color: theme.mutedTextColor }}>{t.chapterMasteryTitle}</span>
                 </span>
-                <span className="font-mono-num font-bold text-amber-500">
+                <span className="font-mono-num font-bold text-amber-500 shrink-0">
                   ★ {selectedMastery.earnedStars}/{selectedMastery.maxStars} · {selectedMastery.completedLevels}/10
                 </span>
               </div>
@@ -187,7 +191,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 content-start">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 content-start">
               {levelsInChapter.map((lvl) => {
                 const bp = getLevelBlueprint(lvl, progress.selectedDifficulty);
                 const unlocked =
@@ -205,32 +209,32 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                     disabled={!unlocked}
                     onClick={() => onSelectLevel(lvl)}
                     data-level-card={lvl}
-                    className="p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed hover:brightness-98"
+                    className="p-2.5 sm:p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-1.5 sm:gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed hover:brightness-98"
                     style={{
                       backgroundColor: isCurrent ? `${theme.accentColor}12` : theme.canvasBg,
                       borderColor: isBoss ? '#F59E0B' : isCurrent ? theme.accentColor : theme.borderColor,
                     }}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="font-mono-num text-base font-bold whitespace-nowrap">
+                    <div className="flex items-center justify-between gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span className="font-mono-num text-xs sm:text-base font-bold truncate">
                           {t.levelPrefix} {lvl}
                         </span>
                         {isBoss && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase text-amber-500">
-                            <Crown className="w-3 h-3" />
+                          <span className="inline-flex items-center gap-0.5 text-[9px] sm:text-[10px] font-bold uppercase text-amber-500 shrink-0">
+                            <Crown className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             {t.bossBadge}
                           </span>
                         )}
                       </div>
                       {!unlocked ? (
-                        <Lock className="w-4 h-4 shrink-0" style={{ color: theme.mutedTextColor }} />
+                        <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" style={{ color: theme.mutedTextColor }} />
                       ) : (
                         <div className="flex items-center gap-0.5 shrink-0" aria-label={`${rec?.stars ?? 0} stars`}>
                           {[1, 2, 3].map((s) => (
                             <Star
                               key={s}
-                              className="w-3.5 h-3.5"
+                              className="w-3 h-3 sm:w-3.5 sm:h-3.5"
                               fill={(rec?.stars ?? 0) >= s ? '#F59E0B' : 'transparent'}
                               stroke={(rec?.stars ?? 0) >= s ? '#F59E0B' : theme.mutedTextColor}
                             />
@@ -239,7 +243,7 @@ export const LevelSelectModal: React.FC<LevelSelectModalProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-xs" style={{ color: theme.mutedTextColor }}>
+                    <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs" style={{ color: theme.mutedTextColor }}>
                       <span className="truncate font-medium">{t.models[bp.modelId]}</span>
                       <span className="font-mono-num shrink-0">
                         {bp.targetArrows} {t.arrowsUnit} · {bp.cols}×{bp.rows}

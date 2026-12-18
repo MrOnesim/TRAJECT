@@ -91,6 +91,7 @@ export function sanitizeProgress(parsed: Partial<PlayerProgress> | null | undefi
       parsed.highestUnlockedLevel >= 1
         ? Math.min(500, Math.floor(parsed.highestUnlockedLevel))
         : fallback.highestUnlockedLevel,
+    selectedDifficulty: parsed.selectedDifficulty === 'hard' ? 'hard' : 'normal',
     consumables: {
       ...fallback.consumables,
       ...(parsed.consumables ?? {}),

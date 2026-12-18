@@ -405,7 +405,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     }
   };
 
-  const difficulties: Difficulty[] = ['easy', 'normal', 'hard'];
+  const difficulties: Difficulty[] = ['normal', 'hard'];
 
   return (
     <div
@@ -574,7 +574,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             {/* Difficulty Segmented Selector */}
             <div className="w-full max-w-md mb-6">
               <div
-                className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl border"
+                className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl border"
                 style={{ backgroundColor: theme.surfaceBg, borderColor: theme.borderColor }}
                 role="group"
                 aria-label={t.difficultyLabel}

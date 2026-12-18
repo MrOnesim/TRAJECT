@@ -175,23 +175,23 @@ export const GameHud: React.FC<GameHudProps> = ({
       className="relative w-full shrink-0 z-20"
       style={{ backgroundColor: theme.canvasBg }}
     >
-      <div className="w-full max-w-2xl mx-auto px-4 pt-3 pb-1.5 flex flex-col gap-2.5">
+      <div className="w-full max-w-2xl mx-auto px-2.5 sm:px-4 pt-3 pb-1.5 flex flex-col gap-2.5">
         {/* Row 1 */}
-        <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+        <div className="flex items-center justify-between gap-1 sm:gap-2">
           <div className="flex items-center gap-0.5 sm:gap-1.5 shrink-0">
             <button
               type="button"
               onClick={onBack}
-              className="p-1.5 sm:p-2 rounded-xl transition-transform active:scale-95 cursor-pointer"
+              className="p-1 sm:p-2 rounded-xl transition-transform active:scale-95 cursor-pointer"
               style={{ color: theme.accentColor }}
               aria-label={t.backToTitle}
             >
-              <ChevronLeft className="w-6 h-6 stroke-[2.5]" />
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.5]" />
             </button>
             <button
               type="button"
               onClick={onOpenLevels}
-              className="p-1.5 sm:p-2 rounded-xl transition-transform active:scale-95 cursor-pointer"
+              className="p-1 sm:p-2 rounded-xl transition-transform active:scale-95 cursor-pointer"
               style={{ color: theme.mutedTextColor }}
               aria-label={t.levels}
               title={t.levels}
@@ -203,27 +203,27 @@ export const GameHud: React.FC<GameHudProps> = ({
           <button
             type="button"
             onClick={onOpenLevels}
-            className="flex flex-col items-center text-center min-w-0 cursor-pointer"
+            className="flex-1 flex flex-col items-center text-center min-w-0 overflow-hidden px-0.5 cursor-pointer"
           >
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
               {isBoss && (
                 <span
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-400/60 bg-amber-500/10"
+                  className="inline-flex items-center gap-0.5 sm:gap-1 px-1 sm:px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-500 border border-amber-400/60 bg-amber-500/10 shrink-0"
                   data-testid="boss-badge"
                 >
-                  <Crown className="w-3 h-3" />
+                  <Crown className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                   {t.bossBadge}
                 </span>
               )}
               <span
-                className="font-display text-base sm:text-xl font-bold leading-tight tracking-tight whitespace-nowrap"
+                className="font-display text-sm sm:text-xl font-bold leading-tight tracking-tight truncate"
                 style={{ color: theme.textColor }}
               >
                 {headerTitle}
               </span>
             </div>
             <span
-              className="text-[11px] font-medium leading-tight truncate max-w-[155px] sm:max-w-[230px]"
+              className="text-[11px] font-medium leading-tight truncate max-w-full"
               style={{ color: theme.mutedTextColor }}
             >
               {t.models[modelId]}
@@ -237,7 +237,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               tabIndex={-1}
               onMouseUp={(e) => e.currentTarget.blur()}
               data-testid="hud-premium-btn"
-              className="flex items-center gap-1 px-2 py-1.5 rounded-xl border text-xs font-bold transition-transform active:scale-95 cursor-pointer"
+              className="flex items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-transform active:scale-95 cursor-pointer"
               style={{
                 backgroundColor: theme.surfaceBg,
                 borderColor: vipPass !== 'none' ? '#F59E0B' : theme.borderColor,
@@ -265,7 +265,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               onClick={onOpenShop}
               tabIndex={-1}
               onMouseUp={(e) => e.currentTarget.blur()}
-              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-transform active:scale-95 cursor-pointer"
+              className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-transform active:scale-95 cursor-pointer"
               style={{
                 backgroundColor: theme.surfaceBg,
                 borderColor: theme.borderColor,
@@ -281,7 +281,7 @@ export const GameHud: React.FC<GameHudProps> = ({
               onClick={onPause}
               tabIndex={-1}
               onMouseUp={(e) => e.currentTarget.blur()}
-              className="p-1.5 sm:p-2 rounded-xl transition-transform active:scale-95 cursor-pointer"
+              className="p-1 sm:p-2 rounded-xl transition-transform active:scale-95 cursor-pointer"
               style={{ color: theme.mutedTextColor }}
               aria-label={t.pauseTitle}
             >
